@@ -99,6 +99,8 @@ public class GameManager extends ConsoleProgram {
 				println("Turn " + turn + ", player " + (2 - (turn % 2)) + " to move");
 				println("Enter a move, or \"help\" for help");
 			}
+			
+			//Should be done with a switch statement? Maybe?
 			String input = readLine("");
 			if(input.equalsIgnoreCase("help")) {
 				println("Enter moves in the format: [piece] [move square] [arrow square]");
@@ -113,11 +115,14 @@ public class GameManager extends ConsoleProgram {
 				board.printGame();
 				println("Turn " + turn + ", player " + (2 - (turn % 2)) + " to move");
 
+			} else if(input.equalsIgnoreCase("score")) {
+				System.out.println("White's territory: " + board.getTerritory(true));
+				System.out.println("Black 's territory: " + board.getTerritory(false));
+				if(turn % 2 == 1) System.out.println("Evalutation for white: " + board.tq(true));
+				else System.out.println("Evalutation for black: " + board.tq(false));
 			} else if(input.equalsIgnoreCase("save")) {
 				System.out.println(board.getFENState());
-			}
-			
-			else if(input.equalsIgnoreCase("exit")) {
+			} else if(input.equalsIgnoreCase("exit")) {
 				break;
 			}
 			

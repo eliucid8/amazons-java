@@ -4,26 +4,28 @@ public class AmazonsMain extends ConsoleProgram {
 		
 		GameManager game = new GameManager();
 		game.runGame();
-		
-		/* testing loading/getting board from FENState string
-	 	Board board = new Board(10,10);
+				
+		//testing 
+	 	/*Board board = new Board(10,10);
 		 
-		board.loadBoard("3 a2 b3 /9x1 /2x3 2x3 /c8 d/0 /0 /A8 B/0 /0 /3 C2 D3 /");
+		board.loadBoard("D4 1x4 /3 1x1 1x1 1x2 /2 4x1 1x1 1x/1 4x1 c2x1 /1x1 1x1 4x2 /3 3xA3 /1 3x2 3x1 /2x3 2xd2 /b1x2 1x1 2xa1 /1xB2x2 C2x1 ");
 		board.printGame();
 		
 		println(board.getState(0));
 		
-		int[][] foo = board.qHeuristic(false);
+		int[] foo = board.kHeuristic(true);
 		
-		println("\n q heuristic board now:");
+		println("\n k heuristic board now:");
 		
-		board.print2D(foo);
+		board.debugPrint(foo);
 		
 		board.printGame();
 		
 		println(board.getFENState());
-		*/
 		
+		println("White territory " + board.getTerritory(true));
+		println("Black territory " + board.getTerritory(false));
+		*/
 		/*
 		// debug grid
 		for(int i = 0; i < 144; i++) {

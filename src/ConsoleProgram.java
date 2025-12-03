@@ -14,7 +14,7 @@ public class ConsoleProgram{
             return;
         }
 
-        String mainClassName = args[0];
+        String mainClassName = "AmazonsMain";//args[0];
 
         try{
             Class mainClass = Class.forName(mainClassName);

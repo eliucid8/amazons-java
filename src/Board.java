@@ -1,7 +1,7 @@
 import java.util.ArrayList;
 import java.util.Arrays;
 public class Board extends AmazonsMain{
-	private int[][] board;
+	private int[] board;
 	private int[] white;
 	private int[] black;
 	
@@ -10,10 +10,10 @@ public class Board extends AmazonsMain{
 	
 	/*
 	 * -2 = off of board, -1 = arrow, 0 = empty, uppercase = white, lowercase = black.
-	 *   b c
-	 * a     d
-	 * A     D
-	 *   B C
+	 *   a b
+	 * c     d
+	 * A     B
+	 *   C D
 	 * -11-10-9
 	 * -1  0 +1
 	 * +9+10+11
@@ -24,12 +24,12 @@ public class Board extends AmazonsMain{
 	
 	//assume board will be initialized as 10 x 10
 	public Board(int cols, int rows) {
-		board = new int[cols + 2][rows + 2];
+		board = new int[(cols + 2)*(rows + 2)];
 		this.cols = cols;
 		this.rows = rows;
 		for(int i = 0; i < (cols + 2)*(rows + 2); i++) {
 			if((i%(cols + 2) == 0) || (i%(cols+2) == (cols + 1)) || (i <= cols + 1) || (i >= (cols + 2) * (rows + 1))) {
-				board[i%(cols + 2)][i/(rows + 2)] = -2;
+				board[i] = -2;
 			}
 		}
 		white = new int[4];
@@ -44,6 +44,7 @@ public class Board extends AmazonsMain{
 	}
 	
 	public void printGame() {
+		
 		//create horizontal line string
 		String hLine = "   +";
 		
@@ -56,12 +57,12 @@ public class Board extends AmazonsMain{
 		for(int i = 0; i < cols; i++) hLine += "---+";
 		println(hLine);
 		
-		for(int i = 1; i < rows + 1; i++) {
-			if(rows + 1 -i > 9) print(rows + 1 -i + " |");
-			else print(" " + (11 - i) + " |");
+		for(int i = 0; i < rows ; i++) {
+			if(rows - i > 9) print(rows -i + " |");
+			else print(" " + (rows - i) + " |");
 			
-			for(int j = 1; j < cols + 1; j++) {
-				switch(board[j][i]) {
+			for(int j = 0; j < cols ; j++) {
+				switch(getState(i * cols + j)) {
 				case -1: print(" x |");
 				break;
 				case 1: print(" W |");
@@ -93,8 +94,8 @@ public class Board extends AmazonsMain{
 				
 			}
 			
-			if(rows + 1 -i > 9) print(" " + (rows + 1 -i));
-			else print(" " + (rows + 1 - i));
+			if(rows -i > 9) print(" " + (rows -i));
+			else print(" " + (rows - i));
 			
 			println();
 			println(hLine);
@@ -108,11 +109,11 @@ public class Board extends AmazonsMain{
 	
 	/**
 	 * Returns a list of all spaces the piece could move to
-	 * @param state 2d array of the board we are checking the move on
+	 * @param state array of the board we are checking the move on
 	 * @param fen The "fen coordinate" of the space we are checking
 	 * @return A list of all spaces the piece here could move to
 	 */
-	public ArrayList<Integer> findMove(int[][] state, int fen) {
+	public ArrayList<Integer> findMove(int[] state, int fen) {
 		ArrayList<Integer> out = new ArrayList<Integer>();
 		
 		//cur steps through the actual array's fen, which includes the off-limits areas.
@@ -124,7 +125,7 @@ public class Board extends AmazonsMain{
 			while(true) {
 				cur += step;
 				//print("Checking " + (cur) + "... ");
-				if(state[cur % (cols + 2)][cur / (rows + 2)] == 0) {
+				if(state[cur] == 0) {
 					out.add(cur);
 					//println("Move Available");
 				} else { 
@@ -356,20 +357,20 @@ public class Board extends AmazonsMain{
 	
 	/**
 	 * Calculates the minimum number of moves it would take for a player to move to a space
-	 * @param white Input <true> to return array with white's queen heuristic. Input <false> to return black's
+	 * @param turn Input <true> to return array with white's queen heuristic. Input <false> to return black's
 	 * @return a matrix such that for a square's fen value <f>, the <f>th entry is the number of moves it would take to move a piece there.
 	 */
-	public int[][] qHeuristic(boolean turn) {
-		int[][] graph = new int[cols+2][rows+2];
+	public int[] qHeuristic(boolean turn) {
+		int[] graph = new int[(cols + 2) * (rows + 2)];
 		//can probably do this with a queue
 		ArrayList<Integer> considering = new ArrayList<Integer>();
-		for(int i = 0; i < 12; i++) {
+		Arrays.fill(graph, Integer.MAX_VALUE);
+		/*for(int i = 0; i < 12; i++) {
 			for(int j = 0; j < 12; j++) {
 				graph[j][i] = Integer.MAX_VALUE;
 			}
 		}
-		
-		getPos();
+		*/
 		
 		if(turn) {
 			for(int i = 0; i < white.length; i++) {
@@ -386,10 +387,11 @@ public class Board extends AmazonsMain{
 		//print2D(graph);
 		
 		//set field to be deep copy of board
-		int[][] field = new int[cols + 2][rows + 2];
-		for(int i = 0; i < field.length; i++) {
+		int[] field = new int[(cols + 2) * (rows + 2)];
+		field = board.clone();
+		/*for(int i = 0; i < field.length; i++) {
 			field[i] = board[i].clone();
-		}
+		}*/
 		
 		
 		//this is where the queue would probably be nice
@@ -407,8 +409,9 @@ public class Board extends AmazonsMain{
 					setState(graph, k, i);
 					//add vertices to considering list
 					considering.add(k);
-					//block off that square in field
-					setState(field, k, -1);
+					
+					//original plan, would block off later moves in same loop.
+					//setState(field, k, -1);
 				}
 				//println(moves);
 				//println();
@@ -417,12 +420,101 @@ public class Board extends AmazonsMain{
 			for(int j = 0; j < limit; j++) {
 				if(!considering.isEmpty()) considering.remove(0);
 			}
+			
+			//block off all vertices traveled to.
+			for(int j : considering) {
+				setState(field, j, -1);
+			}
+			//debugPrint(graph);
+			i++;
+		}
+		//debugPrint(graph);
+		return graph;
+	}
+	
+	/**
+	 * Calculates the minimum number of moves it would take for a player to move to a space if they could only move 1 space at a time.
+	 * @param turn Input <true> to return array with white's queen heuristic. Input <false> to return black's
+	 * @return a matrix such that for a square's fen value <f>, the <f>th entry is the number of moves it would take to move a piece there.
+	 */
+	public int[] kHeuristic(boolean turn) {
+		int[] graph = new int[(cols + 2) * (rows + 2)];
+		//can probably do this with a queue
+		ArrayList<Integer> considering = new ArrayList<Integer>();
+		Arrays.fill(graph, Integer.MAX_VALUE);
+		/*for(int i = 0; i < 12; i++) {
+			for(int j = 0; j < 12; j++) {
+				graph[j][i] = Integer.MAX_VALUE;
+			}
+		}
+		*/
+		
+		if(turn) {
+			for(int i = 0; i < white.length; i++) {
+				setState(graph, white[i], 0);
+				considering.add(white[i]);
+			}
+		} else {
+			for(int i = 0; i < black.length; i++) {
+				setState(graph, black[i], 0);
+				considering.add(black[i]);
+			}
+		}
+		
+		//print2D(graph);
+		
+		//set field to be deep copy of board
+		int[] field = new int[(cols + 2) * (rows + 2)];
+		field = board.clone();
+		/*for(int i = 0; i < field.length; i++) {
+			field[i] = board[i].clone();
+		}*/
+		
+		
+		//this is where the queue would probably be nice
+		int i = 1;	
+		while(!considering.isEmpty()) {
+			
+			//variable that stays constant even when considering is being added to
+			int limit = considering.size();
+			//for every currently considered vertex
+			for(int j = 0; j < limit; j++) {
+				
+				//get all unexplored vertices, using a single loop of each direction of findmove method.
+				//NOTE: accessing arrays directly. Might break if data reformatted.
+				int cur = considering.get(j);
+				for(int dir : RAWDIR) {
+					if(field[fenToArr(cur) + dir] == 0) {
+						//set space in output to be current iteration of loop
+						graph[fenToArr(cur) + dir] = i;
+						
+						//add vertices to considering list
+						considering.add(arrToFen(fenToArr(cur) + dir));
+						
+						//block off that square in field
+						//setState(field, fenToArr(j) + dir, -1);
+					}
+				
+				}
+				//println(moves);
+				//println();
+			}
+			//remove every vertex considered (but not added to the list within the last loop) from considering.
+			for(int j = 0; j < limit; j++) {
+				if(!considering.isEmpty()) considering.remove(0);
+			}
+			
+			//block off all squares moved to earlier.
+			for(int j : considering) {
+				setState(field, j, -1);
+			}
+			//debugPrint(graph);
 			i++;
 		}
 		return graph;
 	}
 	
-	public void print2D(int[][] arr) {
+	/*public void print2D(int[][] arr) {
 		for(int i = 0; i < 10; i++) {
 			for(int j = 0; j < 10; j++) {
 				if(getState(arr, 10 * i + j) == -1) print(-1);
@@ -431,16 +523,110 @@ public class Board extends AmazonsMain{
 			}
 			println();
 		}
+	}*/
+	
+	public void debugPrint(int[] arr) {
+		for(int i = 0; i < arr.length; i++) {
+			switch(arr[i]) {
+			case -1: print(-1);
+			break;
+			case Integer.MAX_VALUE: print (" X");
+			break;
+			default: print(" " + arr[i]);
+			break;
+			}
+			if(i % 12 == 11) println();
+		}
+		println();
+		
+		/*for(int i = 0; i < 100; i++) {
+			print(getState(arr,i) + " ");
+			if(i % 10 == 9) println();
+		}*/
+		
+		//debug coordinates
+		/*for(int i = 0; i < board.length; i++) {
+			print(i + " ");
+			if(i % 12 == 11) println();
+		}
+		
+		for(int i = 0; i < board.length; i++) {
+			print(arrToFen(i) + " ");
+			if(i % 12 == 11) println();
+		}
+		println("\nfenToArr");
+		
+		for(int i = 0; i < 100; i++) {
+			print(fenToArr(i) + " ");
+			if(i % 10 == 9) println();
+		}*/
+		
+		
 	}
 	
-	public void print2DRaw(int[][] arr) {
+	//This is calculating territories twice when prompted. Figure that out.
+	public int getTerritory(boolean white){
+		int[] w = new int[rows * cols];
+		int[] b = new int[rows * cols];
+		
+		int[] temp = qHeuristic(true);
+		for(int i = 0; i < rows * cols; i++) {
+			w[i] = temp[fenToArr(i)];
+		}
+		temp = qHeuristic(false);
+		for(int i = 0; i < rows * cols; i++) {
+			b[i] = temp[fenToArr(i)];
+		}
+		
+		int out = 0;
+		for(int i = 0; i < w.length; i++) {
+			//if white and white's distance is shorter or if black and black's distance is shorter
+			//I tried to do it with an xor but the <= wouldn't flip :(
+			if((white && w[i] < b[i]) || (!white && b[i] < w[i])) out++;
+		}
+		return out - 4;
+	}
+	
+	
+	public int tq(boolean white) {
+		int sum = 0;
+		int[] w = qHeuristic(true);
+		int[] b = qHeuristic(false);
+		for(int i = 0; i < rows * cols; i++) {
+			if(getState(w,i) != 0 && getState(w,i) != Integer.MAX_VALUE) {
+				if(white) sum += delta(getState(w,i), getState(b,i));
+				else sum += delta(getState(b,i), getState(w,i));
+			}
+		}
+		return sum;
+	}
+	
+	/**
+	 * 
+	 * @param n Distance evaluation for player in question
+	 * @param m Distance evaluation for opposing player
+	 * @return
+	 */
+	public float delta(int n, int m) {
+		float kappa = 0.2f;
+		if(n == m) {
+			if(n == Integer.MAX_VALUE) return 0;
+			return kappa;
+		}
+		if(n < m) return 1;
+		return -1;
+	}
+	
+	//Getters/Setters
+	
+	/*public void print2DRaw(int[][] arr) {
 		for(int i = 0; i < arr.length;i++) {
 			for(int j = 0; j < arr[0].length;j++) {
 				print(arr[j][i]);
 			}
 			println();
 		}
-	}
+	}*/
 	
 	public void getPos() {
 		for(int i : white) {
@@ -453,10 +639,11 @@ public class Board extends AmazonsMain{
 		println();
 	}
 	
+	//unit conversion
 	
 	//converts "fen" coordinates to array number. 
 	private int fenToArr(int fen) {
-		return fen + cols + 3 + 2 *(fen / cols);
+		return fen + cols + 3 + 2 * (fen / cols);
 	}
 	
 	private int arrToFen(int arr) {
@@ -468,18 +655,29 @@ public class Board extends AmazonsMain{
 	}
 	
 	public int getState(int fen) {
-		return board[fen%cols+1][fen/rows+1];
+		return board[fenToArr(fen)];
 	}
 	
-	public int getState(int[][] arr, int fen) {
+	/* deprecated
+	 * public int getState(int[][] arr, int fen) {
 		return arr[fen%cols+1][fen/rows+1];
+	}*/
+	
+	public int getState(int[] arr, int fen) {
+		return arr[fenToArr(fen)];
 	}
 	
 	public void setState(int fen, int state) {
-		board[fen%cols + 1][fen/rows + 1] = state;
+		//board[fen%cols + 1][fen/rows + 1] = state;
+		board[fenToArr(fen)] = state;
 	}
 	
-	public void setState(int[][] arr, int fen, int state) {
+	/* Deprecated
+	 * public void setState(int[][] arr, int fen, int state) {
 		arr[fen%cols + 1][fen/rows + 1] = state;
+	}*/
+	
+	public void setState(int[] arr, int fen, int state) {
+		arr[fenToArr(fen)] = state;
 	}
 }
